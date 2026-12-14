@@ -10,9 +10,12 @@ from sqlalchemy.pool import NullPool
 
 from app import models
 from app.core.config import settings
+from app.core.deps import get_current_user
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app as fastapi_app
+from app.models.user import User
+from app.models.user_role import UserRole
 
 TEST_DATABASE_NAME = "medsystem_test"
 
@@ -91,3 +94,37 @@ async def client(engine):
 
     finally:
         fastapi_app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def set_role(client: AsyncClient):
+    def set_user_role(role: UserRole) -> None:
+        def override_get_current_user() -> User:
+            return User(
+                id=1,
+                email="test@example.com",
+                hashed_password="",
+                full_name="Test User",
+                role=role,
+                is_active=True,
+            )
+
+        fastapi_app.dependency_overrides[get_current_user] = override_get_current_user
+
+    return set_user_role
+
+
+@pytest.fixture
+async def seed_user(engine):
+    testing_session_local = async_sessionmaker(bind=engine, expire_on_commit=False)
+    async with testing_session_local() as session:
+        user = User(
+            id=1,
+            email="test@example.com",
+            hashed_password="",
+            full_name="Test User",
+            role=UserRole.STOREKEEPER,
+            is_active=True,
+        )
+        session.add(user)
+        await session.commit()

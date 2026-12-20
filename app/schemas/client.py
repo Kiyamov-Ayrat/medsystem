@@ -32,3 +32,23 @@ class ClientResponse(ClientBase):
     id: int
     created_at: datetime
     model_config = {"from_attributes": True}
+
+
+class ClientNoteBase(BaseModel):
+    text: str = Field(min_length=1)
+
+    model_config = {"str_strip_whitespace": True}
+
+
+class ClientNoteCreate(ClientNoteBase):
+    pass
+
+
+class ClientNoteResponse(BaseModel):
+    id: int
+    client_id: int
+    text: str
+    user_id: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

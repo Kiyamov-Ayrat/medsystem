@@ -3,8 +3,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, NotFoundError
-from app.models.client import Client
-from app.schemas.client import ClientCreate, ClientUpdate
+from app.models.client import Client, ClientNote
+from app.models.user import User
+from app.schemas.client import ClientCreate, ClientNoteCreate, ClientUpdate
 
 
 async def create_client(data: ClientCreate, db: AsyncSession) -> Client:
@@ -93,3 +94,38 @@ async def delete_client(client_id: int, db: AsyncSession) -> None:
     await db.delete(client)
     await db.flush()
     await db.commit()
+
+
+async def create_note(client_id: int, data: ClientNoteCreate, db: AsyncSession, user: User) -> ClientNote:
+    client = await get_client(client_id, db)
+
+    client_note = ClientNote(
+        client_id=client.id,
+        text=data.text,
+        user_id=user.id,
+    )
+    db.add(client_note)
+    await db.commit()
+    await db.refresh(client_note)
+
+    return client_note
+
+
+async def list_notes(
+    client_id: int,
+    db: AsyncSession,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[ClientNote]:
+    client = await get_client(client_id, db)
+
+    query = (
+        select(ClientNote)
+        .where(ClientNote.client_id == client.id)
+        .order_by(ClientNote.created_at.desc(), ClientNote.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    result = await db.execute(query)
+
+    return list(result.scalars().all())

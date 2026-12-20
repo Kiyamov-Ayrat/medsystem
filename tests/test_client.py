@@ -1,23 +1,7 @@
 import pytest
 
 from app.models.user_role import UserRole
-
-
-async def create_client(client, organization_name="organization_test"):
-    data = {
-        "organization_name": organization_name,
-        "director_name": "director_test",
-        "address": "address_test",
-        "phone": "+0000000",
-        "agreements": "agreements_test",
-        "comment": "comments_test",
-    }
-
-    response = await client.post(
-        "/api/v1/crm/clients",
-        json=data,
-    )
-    return response
+from tests.helpers import create_client
 
 
 async def test_create_client(client, set_role):

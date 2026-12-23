@@ -13,6 +13,11 @@ class ClientBase(BaseModel):
     phone: str | None = Field(default=None, max_length=30)
     agreements: str | None = None
     comment: str | None = None
+    tax_id: str | None = Field(default=None, max_length=34)
+    bank_account: str | None = Field(default=None, max_length=34)
+    bank_mfo: str | None = Field(default=None, max_length=34)
+    bank_name: str | None = Field(default=None, max_length=255)
+    vat_registration_code: str | None = Field(default=None, max_length=50)
 
 
 class ClientCreate(ClientBase):
@@ -26,6 +31,11 @@ class ClientUpdate(BaseModel):
     phone: str | None = Field(default=None, max_length=30)
     agreements: str | None = None
     comment: str | None = None
+    tax_id: str | None = Field(default=None, max_length=34)
+    bank_account: str | None = Field(default=None, max_length=34)
+    bank_mfo: str | None = Field(default=None, max_length=34)
+    bank_name: str | None = Field(default=None, max_length=255)
+    vat_registration_code: str | None = Field(default=None, max_length=50)
 
 
 class ClientResponse(ClientBase):

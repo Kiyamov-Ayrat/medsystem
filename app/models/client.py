@@ -16,6 +16,16 @@ class Client(Base):
     phone: Mapped[str | None] = mapped_column(sa.String(30), nullable=True)
     agreements: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
     comment: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    # ИНН
+    tax_id: Mapped[str | None] = mapped_column(sa.String(34), nullable=True)
+    # Расчетный счет
+    bank_account: Mapped[str | None] = mapped_column(sa.String(34), nullable=True)
+    # МФО
+    bank_mfo: Mapped[str | None] = mapped_column(sa.String(34), nullable=True)
+    bank_name: Mapped[str | None] = mapped_column(sa.String(255), nullable=True)
+    # Регистрационный код плательщика НДС
+    vat_registration_code: Mapped[str | None] = mapped_column(sa.String(50), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True),
         nullable=False,
